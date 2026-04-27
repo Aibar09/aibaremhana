@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Приемы - Медицинская система{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="bi bi-calendar-check"></i> Приемы</h2>
+    </div>
+</div>
+
+<!-- Фильтры -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="btn-group" role="group">
+            <a href="{% url 'appointment_list' %}" class="btn btn-outline-primary {% if not status_filter %}active{% endif %}">
+                Все
+            </a>
+            <a href="?status=pending" class="btn btn-outline-warning {% if status_filter == 'pending' %}active{% endif %}">
+                Ожидает
+            </a>
+            <a href="?status=completed" class="btn btn-outline-success {% if status_filter == 'completed' %}active{% endif %}">
+                Завершен
+            </a>
+            <a href="?status=cancelled" class="btn btn-outline-danger {% if status_filter == 'cancelled' %}active{% endif %}">
+                Отменен
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Таблица приемов -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Дата и время</th>
+                        <th>Пациент</th>
+                        <th>Врач</th>
+                        <th>Специальность</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in page_obj %}
+                    <tr>
+                        <td>{{ appointment.appointment_date|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'patient_detail' appointment.patient.pk %}">
+                                {{ appointment.patient.last_name }} {{ appointment.patient.first_name }}
+                            </a>
+                        </td>
+                        <td>
+                            <a href="{% url 'doctor_detail' appointment.doctor.pk %}">
+                                {{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.username }}
+                            </a>
+                        </td>
+                        <td>{{ appointment.doctor.get_specialty_display }}</td>
+                        <td>
+                            {% if appointment.status == 'pending' %}
+                            <span class="badge bg-warning">Ожидает</span>
+                            {% elif appointment.status == 'completed' %}
+                            <span class="badge bg-success">Завершен</span>
+                            {% else %}
+                            <span class="badge bg-danger">Отменен</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Нет данных</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Пагинация -->
+{% if page_obj.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ num }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

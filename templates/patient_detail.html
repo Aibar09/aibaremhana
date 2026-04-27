@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Детали пациента - Медицинская система{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Информация о пациенте -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Информация о пациенте</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted">ФИО:</td>
+                        <td><strong>{{ patient.last_name }} {{ patient.first_name }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">ИИН:</td>
+                        <td><code>{{ patient.iin }}</code></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Дата рождения:</td>
+                        <td>{{ patient.date_of_birth|date:"d.m.Y" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Телефон:</td>
+                        <td>{{ patient.phone }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Адрес:</td>
+                        <td>{{ patient.address }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- История приемов -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> История приемов</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Врач</th>
+                                <th>Специальность</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ appointment.appointment_date|date:"d.m.Y H:i" }}</td>
+                                <td>{{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.username }}</td>
+                                <td>{{ appointment.doctor.get_specialty_display }}</td>
+                                <td>
+                                    {% if appointment.status == 'pending' %}
+                                    <span class="badge bg-warning">Ожидает</span>
+                                    {% elif appointment.status == 'completed' %}
+                                    <span class="badge bg-success">Завершен</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Отменен</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Нет приемов</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

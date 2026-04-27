@@ -1,0 +1,327 @@
+{% extends 'base.html' %}
+
+{% block title %}BI Аналитика - Медицинская система{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="bi bi-graph-up"></i> BI Аналитика</h2>
+    </div>
+</div>
+
+<!-- Карточки с основной статистикой -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h6 class="mb-2">Всего пациентов</h6>
+                <h2 class="mb-0">{{ total_patients }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h6 class="mb-2">Всего врачей</h6>
+                <h2 class="mb-0">{{ total_doctors }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h6 class="mb-2">Всего приемов</h6>
+                <h2 class="mb-0">{{ total_appointments }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h6 class="mb-2">Среднее в день</h6>
+                <h2 class="mb-0">{{ avg_per_day }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Графики row 1 -->
+<div class="row mb-4">
+    <!-- График по месяцам -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-month"></i> Количество приемов по месяцам</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Распределение по возрастным группам -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Возрастные группы</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="ageChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Графики row 2 -->
+<div class="row mb-4">
+    <!-- Статистика по специальностям -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Врачи по специальностям</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="specialtyChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Распределение приемов по статусам -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Статусы приемов</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="statusPieChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Графики row 3 -->
+<div class="row mb-4">
+    <!-- Статистика по дням недели -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-day"></i> Приемы по дням недели</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="weekdayChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Топ врачей -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-trophy"></i> Топ-10 врачей по приемам</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Врач</th>
+                                <th>Специальность</th>
+                                <th class="text-end">Приемов</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in top_doctors %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ doctor.name }}</td>
+                                <td><span class="badge bg-secondary">{{ doctor.specialty }}</span></td>
+                                <td class="text-end"><strong>{{ doctor.count }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Цветовая палитра
+    const colors = {
+        primary: 'rgba(13, 110, 253, 0.8)',
+        success: 'rgba(25, 135, 84, 0.8)',
+        warning: 'rgba(255, 193, 7, 0.8)',
+        danger: 'rgba(220, 53, 69, 0.8)',
+        info: 'rgba(13, 202, 240, 0.8)',
+        purple: 'rgba(111, 66, 193, 0.8)',
+        orange: 'rgba(253, 126, 20, 0.8)',
+        pink: 'rgba(232, 62, 140, 0.8)',
+        teal: 'rgba(32, 201, 151, 0.8)',
+        dark: 'rgba(33, 37, 41, 0.8)'
+    };
+    
+    const colorArray = Object.values(colors);
+    
+    // График по месяцам
+    const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+    new Chart(monthlyCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for stat in monthly_stats %}'{{ stat.month }}',{% endfor %}],
+            datasets: [{
+                label: 'Приемы',
+                data: [{% for stat in monthly_stats %}{{ stat.count }},{% endfor %}],
+                backgroundColor: colors.primary,
+                borderColor: '#0d6efd',
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+    
+    // Возрастные группы
+    const ageCtx = document.getElementById('ageChart').getContext('2d');
+    new Chart(ageCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['0-18 лет', '19-35 лет', '36-50 лет', '51-65 лет', '65+ лет'],
+            datasets: [{
+                data: {{ age_groups }},
+                backgroundColor: [
+                    colors.purple,
+                    colors.primary,
+                    colors.success,
+                    colors.warning,
+                    colors.danger
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 15 }
+                }
+            }
+        }
+    });
+    
+    // Специальности
+    const specialtyCtx = document.getElementById('specialtyChart').getContext('2d');
+    const specialtyLabels = [{% for key, name in specialty_names.items %}'{{ name }}',{% endfor %}];
+    const specialtyCounts = [{% for key, count in specialty_data.items %}{{ count }},{% endfor %}];
+    
+    new Chart(specialtyCtx, {
+        type: 'bar',
+        data: {
+            labels: specialtyLabels.slice(0, specialtyCounts.length),
+            datasets: [{
+                label: 'Врачей',
+                data: specialtyCounts,
+                backgroundColor: colorArray.slice(0, specialtyCounts.length),
+                borderWidth: 0,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                y: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+    
+    // Статусы приемов
+    const statusPieCtx = document.getElementById('statusPieChart').getContext('2d');
+    new Chart(statusPieCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Ожидает', 'Завершен', 'Отменен'],
+            datasets: [{
+                data: [{{ status_counts.pending }}, {{ status_counts.completed }}, {{ status_counts.cancelled }}],
+                backgroundColor: [colors.warning, colors.success, colors.danger],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 15 }
+                }
+            }
+        }
+    });
+    
+    // Дни недели
+    const weekdayCtx = document.getElementById('weekdayChart').getContext('2d');
+    new Chart(weekdayCtx, {
+        type: 'line',
+        data: {
+            labels: {{ weekday_names|safe }},
+            datasets: [{
+                label: 'Приемы',
+                data: {{ weekday_stats }},
+                borderColor: colors.info,
+                backgroundColor: 'rgba(13, 202, 240, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: colors.info,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

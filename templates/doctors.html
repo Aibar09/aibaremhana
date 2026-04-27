@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Врачи - Медицинская система{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="bi bi-person-badge"></i> Врачи</h2>
+    </div>
+</div>
+
+<!-- Карточки врачей -->
+<div class="row">
+    {% for doctor in doctors %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary rounded-circle p-3 me-3">
+                        <i class="bi bi-person-fill text-white" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">{{ doctor.user.get_full_name|default:doctor.user.username }}</h5>
+                        <span class="badge bg-secondary">{{ doctor.get_specialty_display }}</span>
+                    </div>
+                </div>
+                <hr>
+                <div class="row text-muted small">
+                    <div class="col-6">
+                        <i class="bi bi-telephone"></i> {{ doctor.phone }}
+                    </div>
+                    <div class="col-6">
+                        <i class="bi bi-door-open"></i> Каб. {{ doctor.cabinet }}
+                    </div>
+                </div>
+                <div class="row text-muted small mt-2">
+                    <div class="col-6">
+                        <i class="bi bi-calendar-check"></i> {{ doctor.appointments.count }} приемов
+                    </div>
+                    <div class="col-6">
+                        <i class="bi bi-clock-history"></i> {{ doctor.experience_years }} лет
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-sm btn-primary w-100">
+                    <i class="bi bi-eye"></i> Подробнее
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">Нет данных о врачах</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
